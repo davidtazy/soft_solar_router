@@ -60,8 +60,10 @@ class Envoy(Power):
     @cachetools.func.ttl_cache(maxsize=1, ttl=30)
     def total_solar_production(self) -> EnergyUnit:
 
+        # "pcu" = micro-inverters. The "eim" meter (also behind /api/v1/production)
+        # reports a stalled wattHoursToday (0) on this gateway.
         response = self.request_solar_production()
-        return EnergyUnit.FromWattHours(response["wattHoursToday"])  # wattHoursLifetime
+        return EnergyUnit.FromWattHours(response["production"]["pcu"]["wattHoursToday"])
 
     def request_instant_measures(self):
         url = f"https://{self.host}/ivp/meters/readings"
@@ -76,12 +78,12 @@ class Envoy(Power):
         return response
 
     def request_solar_production(self):
-        url = f"https://{self.host}/api/v1/production"
+        url = f"https://{self.host}/ivp/pdm/energy"
         headers = {
             "Authorization": f"Bearer {self.token}",
             "Accept": "application/json",
         }
-        response = requests.get(url, headers=headers, verify=False)
+        response = requests.get(url, headers=headers, verify=False, timeout=5)
         response.raise_for_status()
         response = response.json()
         return response
