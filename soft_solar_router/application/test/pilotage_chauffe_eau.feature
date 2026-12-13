@@ -1,9 +1,10 @@
 # language: fr
+@heating.rules
 Fonctionnalité: Piloter le chauffe-eau
 
   Règle: Pendant la chauffe de jour, le chauffe-eau s'arrête quand l'import est trop fort
 
-    @CHAUFFE-1
+    @CHAUFFE-1 @heating.state_machine
     Scénario: L'import dépasse le maximum
       Étant donné un chauffe-eau allumé pendant la chauffe de jour
       Et un import maximal de [too_much_import_watts = 1000 W] pendant [too_much_import_duration = 1 min]
@@ -12,7 +13,7 @@ Fonctionnalité: Piloter le chauffe-eau
 
   Règle: Après un arrêt, il repart quand l'import est faible et que le soleil suffit
 
-    @CHAUFFE-2
+    @CHAUFFE-2 @heating.state_machine
     Scénario: Le soleil revient
       Étant donné un chauffe-eau arrêté pendant la chauffe de jour à cause d'un import trop fort
       Et une reprise sous [no_import_watts = 300 W] d'import pendant [no_import_duration = 1 min]
@@ -31,7 +32,7 @@ Fonctionnalité: Piloter le chauffe-eau
 
   Règle: La chauffe de nuit a lieu si demain est un jour nuageux
 
-    @CHAUFFE-4
+    @CHAUFFE-4 @heating.state_machine
     Scénario: Une seule heure de soleil est prévue demain
       Étant donné une chauffe de nuit qui commence à [forced_hour_begin = 22 h] et dure [forced_hour_duration = 4 h]
       Et un besoin de [minimal_daily_solar_hours = 5 h] de soleil au-dessus de [minimal_solar_irradiance_wm2 = 600 W/m²]

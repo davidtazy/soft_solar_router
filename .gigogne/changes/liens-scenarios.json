@@ -1,0 +1,5 @@
+{
+  "goal": "Relier chaque scénario aux composants que son test vérifie",
+  "scenarios": [],
+  "expected": ["heating.orchestration", "tracking.webview"]
+}

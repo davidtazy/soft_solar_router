@@ -1,4 +1,5 @@
 # language: fr
+@tracking.webview @tracking.history
 Fonctionnalité: Savoir quand le chauffe-eau a été plein
 
   Règle: La page indique le dernier plein, de jour comme de nuit
