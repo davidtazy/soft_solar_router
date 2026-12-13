@@ -4,6 +4,7 @@
 |---|---|---|
 | Chauffe de jour | `sunny` | Période de la journée, hors jour rouge, où le chauffe-eau essaie de s'allumer. Il s'arrête si l'import est trop fort. |
 | Chauffe de nuit | `forced` | Période de la nuit où le chauffe-eau s'allume si demain est un jour rouge ou nuageux, ou sur demande manuelle. |
+| Chauffe immédiate | `immediate` | Chauffe demandée depuis la page web, qui démarre tout de suite. Elle s'arrête quand le chauffe-eau est plein, à la demande, ou après une durée maximale. |
 | Plein | `full` | État du chauffe-eau allumé alors que la maison ne consomme presque rien : l'eau est chaude. |
 
 ## Énergie de la maison

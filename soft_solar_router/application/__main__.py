@@ -24,6 +24,7 @@ from soft_solar_router.application.state_machine import (
     SolarRouterStateMachine,
     LogObserver,
 )
+from soft_solar_router.application.immediate_heating import ImmediateHeating
 from soft_solar_router.application.interfaces.settings import Settings
 from soft_solar_router.application.events import (
     get_forced_period_end_hour,
@@ -108,6 +109,7 @@ grid = None
 ntf = None
 battery = None
 persistence = None
+immediate_heating = None
 webview_router = None
 
 
@@ -136,6 +138,12 @@ def update_sm():
     now = datetime.now()
     try:
         monitor_data = MonitorData(now)
+        logging.debug("generate immediate events")
+        if immediate_heating.is_active(now):
+            sm.event_start_immediate()
+        else:
+            sm.event_stop_immediate()
+
         logging.debug("generate forced events")
 
         # forced_period_window is 22pm to 6am
@@ -188,6 +196,9 @@ def update_sm():
         if not_enought_consumption_when_switch_on(
             now, home_loads_consumption, switch.history(), settings
         ):
+            if sm.current_state == sm.immediate_on:
+                # the water is hot: the request is fulfilled
+                immediate_heating.stop()
             sm.event_not_enought_consumption_when_switch_on()
 
         if sm.current_state == sm.full:
@@ -204,7 +215,7 @@ def update_sm():
 
 
 def init():
-    global settings, sm, weather, power, switch, monitoring, grid, ntf, battery,webview_router,persistence
+    global settings, sm, weather, power, switch, monitoring, grid, ntf, battery,webview_router,persistence,immediate_heating
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
     dry_run = parser.parse_args().dry_run
@@ -224,6 +235,7 @@ def init():
         water_heater_consumption_watts=2000,
         is_enough_sun_duration=time(minute=1),
         is_enough_sun_minimal_watts=1100,
+        immediate_max_duration=timedelta(hours=4),
     )
 
     # build
@@ -256,6 +268,8 @@ def init():
         file_path="soft_solar_router_db.json",
         night_end_hour=get_forced_period_end_hour(settings),
     )
+
+    immediate_heating = ImmediateHeating(settings.immediate_max_duration)
 
     if dry_run:
         switch = FakeSwitch(history_duration=switch_history_duration)
@@ -291,7 +305,9 @@ def init():
         monitoring = influx.Influx(influx_url, influx_org, influx_token)
         grid = Edf()
     
-    webview_router = create_router(weather, settings, monitoring, persistence)
+    webview_router = create_router(
+        weather, settings, monitoring, persistence, immediate_heating
+    )
     app.include_router(webview_router)
 
 

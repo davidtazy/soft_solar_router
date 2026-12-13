@@ -12,6 +12,7 @@ class SolarRouterStateMachine(StateMachine):
     forced_on = State()
     full = State()
     forced_full = State()
+    immediate_on = State()
 
     event_start_sunny = idle.to(sunny_on)
     event_stop_sunny = sunny_on.to(idle) | sunny_off.to(idle) | full.to(idle)
@@ -21,8 +22,19 @@ class SolarRouterStateMachine(StateMachine):
     event_start_forced = idle.to(forced_on)
     event_stop_forced = forced_on.to(idle) | forced_full.to(idle)
 
-    event_not_enought_consumption_when_switch_on = sunny_on.to(full) | forced_on.to(
-        forced_full
+    # the user request wins over the sun and the night heating
+    event_start_immediate = (
+        idle.to(immediate_on)
+        | sunny_on.to(immediate_on)
+        | sunny_off.to(immediate_on)
+        | full.to(immediate_on)
+        | forced_on.to(immediate_on)
+        | forced_full.to(immediate_on)
+    )
+    event_stop_immediate = immediate_on.to(idle)
+
+    event_not_enought_consumption_when_switch_on = (
+        sunny_on.to(full) | forced_on.to(forced_full) | immediate_on.to(full)
     )
 
     def __init__(self):
@@ -41,6 +53,9 @@ class SolarRouterStateMachine(StateMachine):
         self.expected_switch_state = False
 
     def on_enter_forced_on(self):
+        self.expected_switch_state = True
+
+    def on_enter_immediate_on(self):
         self.expected_switch_state = True
 
     def on_enter_full(self):

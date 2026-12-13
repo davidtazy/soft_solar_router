@@ -37,7 +37,7 @@ def last_full_label(date: Optional[datetime]) -> str:
     return timeago(date)
 
 
-def create_router(weather, settings, monitoring, persistence):
+def create_router(weather, settings, monitoring, persistence, immediate_heating):
     router = APIRouter()
 
     @router.get("/", response_class=HTMLResponse)
@@ -56,12 +56,15 @@ def create_router(weather, settings, monitoring, persistence):
 
         is_manual = persistence.is_waterheater_on_manually_requested_today(now)
 
+        immediate_end = immediate_heating.end_at(now)
+
         return templates.TemplateResponse("index.html", {
             "request": request,
             "is_cloudy_tomorrow": is_cloudy,
             "last_night_duration": humanize_duration(last_night_duration),
             "today_duration": humanize_duration(today_duration),
             "is_manual_requested": is_manual,
+            "immediate_end": immediate_end.strftime("%H:%M") if immediate_end else None,
             "last_time_status_full": last_full_label(monitoring.get_last_time_status_full())
         })
 
@@ -69,6 +72,15 @@ def create_router(weather, settings, monitoring, persistence):
     async def force_on(request: Request, force_state: bool = Form(False)):
         now = datetime.now()
         persistence.set_manual_request(now, force_state)
+        return RedirectResponse(url="/", status_code=303)
+
+    @router.post("/immediate")
+    async def immediate(request: Request, immediate_state: bool = Form(False)):
+        """Start or stop the immediate heating."""
+        if immediate_state:
+            immediate_heating.start(datetime.now())
+        else:
+            immediate_heating.stop()
         return RedirectResponse(url="/", status_code=303)
 
     return router

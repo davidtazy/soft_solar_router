@@ -7,6 +7,7 @@ pilot water heater power switch
 - during solar panel production 
 - during grid discount hours when tomorrow is cloudy
 - during grid discount hours when tomorrow is over taxed
+- right now, when asked from the web page
 
 
 ## weather module

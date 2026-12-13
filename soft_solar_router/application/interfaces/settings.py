@@ -21,3 +21,5 @@ class Settings:
 
     is_enough_sun_duration: time = time(minute=0)
     is_enough_sun_minimal_watts: int = 0
+
+    immediate_max_duration: timedelta = timedelta(0)
