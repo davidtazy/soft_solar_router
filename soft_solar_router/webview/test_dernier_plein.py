@@ -68,3 +68,13 @@ def test_plein_1_pendant_la_chauffe_de_jour(client, database):
     response = client.get("/")
 
     assert "Dernier Full: <strong>il y a 3 heures</strong>" in response.text
+
+
+def test_plein_2_pendant_la_chauffe_de_nuit(client, database):
+    # aucun plein de jour : la base n'en trouve pas sur les 5 derniers jours
+    night_full = SolarRouterStateMachine().forced_full.name
+    database.last_time_by_state = {night_full: hours_ago(8)}
+
+    response = client.get("/")
+
+    assert "Dernier Full: <strong>il y a 8 heures</strong>" in response.text

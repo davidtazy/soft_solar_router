@@ -144,7 +144,8 @@ class Influx(Monitoring):
         
         from(bucket: "teleinfo")
             |> range(start: -{LAST_FULL_SEARCH_DAYS}d) 
-            |> filter(fn: (r) => r._measurement == "soft_solar_router_state" and r._field == "value" and r._value == "Full")
+            |> filter(fn: (r) => r._measurement == "soft_solar_router_state" and r._field == "value")
+            |> filter(fn: (r) => r._value == "Full" or r._value == "Forced full")
             |> last()   
             |> keep(columns: ["_time"]) 
         """
