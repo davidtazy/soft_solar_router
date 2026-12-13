@@ -1,0 +1,110 @@
+domains:
+  heating:
+    name: Pilotage du chauffe-eau
+    responsibility: Décider quand chauffer l'eau, et commander l'interrupteur
+    sends:
+      energy: charge minimale à garder dans la batterie
+      tracking: état du pilotage et de l'interrupteur, événements à notifier
+    components:
+      rules:
+        name: Règles de décision
+        paths:
+          - soft_solar_router/application/events.py
+          - soft_solar_router/application/interfaces/settings.py
+          - soft_solar_router/settings
+          - soft_solar_router/application/test/test_power_events.py
+          - soft_solar_router/application/test/test_schedule_events.py
+      state_machine:
+        name: Machine à états
+        paths:
+          - soft_solar_router/application/state_machine.py
+          - soft_solar_router/application/test/test_sm.py
+          - generate_sm_graph.py
+          - doc/soft_solat_state_machine.png
+      orchestration:
+        name: Boucle principale
+        paths:
+          - soft_solar_router/application
+      switch:
+        name: Interrupteur
+        paths:
+          - soft_solar_router/switch
+          - soft_solar_router/application/interfaces/switch.py
+  energy:
+    name: Énergie de la maison
+    responsibility: Mesurer la production solaire, les échanges avec le réseau et la batterie
+    sends:
+      heating: production solaire, import réseau, consommation de la maison
+      tracking: mesures de puissance et niveau de la batterie
+    components:
+      power:
+        name: Compteur solaire (Envoy)
+        paths:
+          - soft_solar_router/power
+          - soft_solar_router/application/interfaces/power.py
+          - soft_solar_router/application/test/power_testable.py
+          - envoy.json
+          - ivp.meters.reports.consumption.json
+          - doc/IQ Gateway Local API or UI Access using Token-TEB-00060.1.0-EN-2023-08-14.pdf
+      battery:
+        name: Batterie (Victron)
+        paths:
+          - soft_solar_router/battery
+          - soft_solar_router/application/interfaces/battery.py
+          - soft_solar_router/application/test/battery_testable.py
+      balance:
+        name: Bilan des consommations
+        paths:
+          - soft_solar_router/application/utils.py
+          - soft_solar_router/application/test/test_utils.py
+  outlook:
+    name: Prévisions
+    responsibility: Annoncer l'ensoleillement et les jours rouges Tempo
+    sends:
+      heating: ensoleillement prévu, jours rouges
+      tracking: ensoleillement prévu pour demain
+    components:
+      weather:
+        name: Météo
+        paths:
+          - soft_solar_router/weather
+          - soft_solar_router/application/interfaces/weather.py
+      tariff:
+        name: Tarif Tempo
+        paths:
+          - soft_solar_router/grid
+          - soft_solar_router/application/interfaces/grid.py
+  tracking:
+    name: Suivi par l'utilisateur
+    responsibility: Montrer ce que fait le routeur et recevoir les demandes de chauffe
+    sends:
+      heating: demande manuelle de chauffe, durée de chauffe passée
+    components:
+      webview:
+        name: Page web
+        paths:
+          - soft_solar_router/webview
+      manual_request:
+        name: Demande manuelle
+        paths:
+          - soft_solar_router/persistence
+          - soft_solar_router/application/interfaces/persistence.py
+      notifications:
+        name: Notifications
+        paths:
+          - soft_solar_router/notifications
+          - soft_solar_router/application/interfaces/notifications.py
+          - soft_solar_router/application/test/test_notifications.py
+      history:
+        name: Historique (InfluxDB)
+        paths:
+          - soft_solar_router/monitoring
+          - soft_solar_router/application/interfaces/monitoring.py
+          - soft_solar_router/application/test/test_monitor_data.py
+  shared:
+    name: Socle
+    responsibility: Réunir ce qui sert à tous les domaines
+    components:
+      project:
+        name: Projet
+        paths: [.]
