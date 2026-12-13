@@ -33,7 +33,7 @@ def generate_switch_state(
     return ret
 
 
-def test_too_much_power_import():
+def test_chauffe_1_too_much_power_import():
     now = datetime.now()
     duration = time(minute=1)
     dduration = timedelta(minutes=1)
@@ -68,7 +68,7 @@ def test_too_much_power_import():
     assert is_too_much_import(now, too_much_but_not_enough_data, settings) is False
 
 
-def test_no_power_import():
+def test_chauffe_2_no_power_import():
     now = datetime.now()
     duration = time(minute=1)
     dduration = timedelta(minutes=1)
@@ -103,7 +103,7 @@ def test_no_power_import():
     assert is_no_importing(now, no_importing_but_not_enough_data, settings) is False
 
 
-def test_is_enough_sun():
+def test_chauffe_2_is_enough_sun():
     now = datetime.now()
     duration = time(minute=1)
     dduration = timedelta(minutes=1)
@@ -177,7 +177,7 @@ def test_switch_on_with_switch_off_false():
     assert switch_on_since(now, switch_on_once, timedelta(minutes=1)) is False
 
 
-def test_no_enough_consumption_when_switch_on():
+def test_chauffe_3_no_enough_consumption_when_switch_on():
     now = datetime.now()
     duration = timedelta(minutes=1)
     begin = now - duration

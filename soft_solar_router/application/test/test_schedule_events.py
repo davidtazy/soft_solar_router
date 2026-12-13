@@ -71,7 +71,7 @@ def test_start_sunny_raise_if_weather_for_now_is_not_found():
         is_sunny_now(weather, now, settings)
 
 
-def test_check_forced_during_setted_hours():
+def test_chauffe_4_check_forced_during_setted_hours():
     settings = Settings(forced_hour_begin=22, forced_hour_duration=4)
 
     for hour in range(0, 2):
@@ -126,7 +126,7 @@ def test_is_cloudy_tomorrow_when_sunny_day():
     assert is_cloudy_tomorrow(now, weather, settings) is False
 
 
-def test_is_cloudy_tomorrow_when_not_enough_sunny_hours():
+def test_chauffe_4_is_cloudy_tomorrow_when_not_enough_sunny_hours():
     settings = Settings(
         forced_hour_begin=22,
         forced_hour_duration=4,

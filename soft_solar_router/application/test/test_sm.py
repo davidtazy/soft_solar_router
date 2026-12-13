@@ -18,7 +18,7 @@ def test_not_transiting_events_are_ignored():
     assert sm.idle.is_active
 
 
-def test_start_then_stop_forced():
+def test_chauffe_4_start_then_stop_forced():
     sm = SolarRouterStateMachine()
 
     sm.event_start_forced()
@@ -41,7 +41,7 @@ def test_start_sunny_on_expect_switch_on():
     assert sm.sunny_on.is_active
 
 
-def test_sunny_on_transite_to_sunny_off_when_too_much_power_imported():
+def test_chauffe_1_sunny_on_transite_to_sunny_off_when_too_much_power_imported():
     sm = SolarRouterStateMachine()
     sm.event_start_sunny()
 
@@ -51,7 +51,7 @@ def test_sunny_on_transite_to_sunny_off_when_too_much_power_imported():
     assert sm.sunny_off.is_active
 
 
-def test_sunny_off_transite_to_sunny_on_when_no_importing():
+def test_chauffe_2_sunny_off_transite_to_sunny_on_when_no_importing():
     sm = SolarRouterStateMachine()
     sm.event_start_sunny()
     sm.event_too_much_import()
