@@ -56,6 +56,11 @@ def is_forced_period_window(now: datetime, settings: Settings):
     else:
         return now.hour >= begin or now.hour < end
     
+def get_forced_period_end_hour(settings: Settings) -> int:
+    """hour when the forced period (night heating) ends"""
+    return (settings.forced_hour_begin + settings.forced_hour_duration) % 24
+
+
 def is_low_hour_period_window(now: datetime):
     
     return now.hour >= 22 or now.hour < 6

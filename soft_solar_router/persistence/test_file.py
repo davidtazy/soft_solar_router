@@ -44,13 +44,13 @@ def test_day_change_logic(persistence_file):
     p.set_manual_request(now, True)
     assert p.is_waterheater_on_manually_requested_today(now)
     
-    # Move to tomorrow 5am (still considered "today" by logic)
-    with freeze_time("2023-10-28 05:00:00"):
+    # Move to tomorrow 1:59am, before the end of the night heating (still considered "today" by logic)
+    with freeze_time("2023-10-28 01:59:00"):
         now = datetime.now()
         assert p.is_waterheater_on_manually_requested_today(now)
 
-    # Move to tomorrow 7am (now considered "tomorrow")
-    with freeze_time("2023-10-28 07:00:00"):
+    # Move to tomorrow 2am, when the night heating ends (now considered "tomorrow")
+    with freeze_time("2023-10-28 02:00:00"):
         now = datetime.now()
         assert not p.is_waterheater_on_manually_requested_today(now)
 

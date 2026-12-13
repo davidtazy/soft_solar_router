@@ -1,6 +1,10 @@
 import datetime
 import typing
-from soft_solar_router.application.interfaces.monitoring import Monitoring, MonitorData
+from soft_solar_router.application.interfaces.monitoring import (
+    LAST_FULL_SEARCH_DAYS,
+    Monitoring,
+    MonitorData,
+)
 
 import logging
 import influxdb_client
@@ -36,7 +40,7 @@ class Influx(Monitoring):
     def get_solar_heater_powered_on_duration_today(self) -> datetime.timedelta:
         return self._get_duration(self._solar_heater_powered_on_duration_day())
 
-    def get_last_time_status_full(self) -> datetime.datetime:
+    def get_last_time_status_full(self) -> typing.Optional[datetime.datetime]:
         return self._get_datetime(self._last_time_status_full())
 
     def _get_duration(self, query: str) -> datetime.timedelta:
@@ -53,7 +57,7 @@ class Influx(Monitoring):
         logger.error(" _get_duration - No data found.")
         return datetime.timedelta()
 
-    def _get_datetime(self, query: str) -> datetime.datetime:
+    def _get_datetime(self, query: str) -> typing.Optional[datetime.datetime]:
         # Execute the query
         result = self.query_api.query(query)
 
@@ -64,8 +68,8 @@ class Influx(Monitoring):
                     if record:
                         return record.get_time()
 
-        logger.error(" _get_datetime - No data found.")
-        return datetime.datetime(1970, 1, 1)
+        logger.info(" _get_datetime - No data found.")
+        return None
 
     @staticmethod
     def _solar_heater_powered_on_duration():
@@ -135,11 +139,11 @@ class Influx(Monitoring):
 
     @staticmethod
     def _last_time_status_full():
-        return """
+        return f"""
         import "date"
         
         from(bucket: "teleinfo")
-            |> range(start: -5d) 
+            |> range(start: -{LAST_FULL_SEARCH_DAYS}d) 
             |> filter(fn: (r) => r._measurement == "soft_solar_router_state" and r._field == "value" and r._value == "Full")
             |> last()   
             |> keep(columns: ["_time"]) 

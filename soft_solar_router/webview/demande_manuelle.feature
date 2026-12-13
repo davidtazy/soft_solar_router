@@ -35,3 +35,22 @@ Fonctionnalité: Forcer le chauffe-eau depuis la page web
       Étant donné une demande manuelle faite à 15 h
       Quand le routeur redémarre avant 22 h
       Alors le chauffe-eau chauffe à 22 h
+
+  Règle: Une demande faite après la fin de la chauffe de nuit compte pour le soir qui vient
+
+    @DEMANDE-5
+    Scénario: Je force le chauffe-eau à 4 h du matin
+      Étant donné une chauffe de nuit qui commence à [forced_hour_begin = 22 h] et dure [forced_hour_duration = 4 h]
+      Et que demain n'est ni un jour rouge ni un jour nuageux
+      Quand j'active « Forcer l'allumage du chauffe eau ce soir » à 4 h
+      Alors la page montre que la demande est active toute la journée
+      Et le chauffe-eau chauffe à 22 h le soir même
+
+  Règle: La page reste utilisable quand l'historique ne contient aucun « Plein » récent
+
+    @DEMANDE-6
+    Scénario: Le chauffe-eau n'a pas été plein depuis 5 jours
+      Étant donné un chauffe-eau qui n'a pas été plein depuis plus de 5 jours
+      Quand j'ouvre la page web
+      Alors la page indique « Dernier Full : il y a plus de 5 jours »
+      Et je peux activer la demande manuelle
