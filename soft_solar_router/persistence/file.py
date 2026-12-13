@@ -3,14 +3,16 @@ import os
 from soft_solar_router.application.interfaces.persistence import Persistence
 
 class FilePersistence(Persistence):
-    def __init__(self, file_path: str):
+    def __init__(self, file_path: str, night_end_hour: int = 2):
+        """night_end_hour: hour when the night heating ends; a later request is for the next night"""
         self.file_path = file_path
+        self._night_end = timedelta(hours=night_end_hour)
         self._cached_date = None
         self._load()
 
     def _get_adjusted_today(self,now: datetime) -> str:
-        # Today is defined as now - 6 hours
-        adjusted_now = now - timedelta(hours=6)
+        # The day changes when the night heating ends, not at midnight
+        adjusted_now = now - self._night_end
         return adjusted_now.strftime("%Y-%m-%d")
 
     def _load(self):

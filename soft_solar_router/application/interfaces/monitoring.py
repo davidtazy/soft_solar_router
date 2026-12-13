@@ -7,6 +7,9 @@ from typing import Optional
 
 from .power import EnergyUnit, PowerUnit
 
+# how far back the last "full" status is searched
+LAST_FULL_SEARCH_DAYS = 5
+
 
 @dataclass
 class MonitorData:
@@ -66,5 +69,6 @@ class Monitoring(ABC):
         pass
 
     @abstractmethod
-    def get_last_time_status_full(self)-> datetime:
+    def get_last_time_status_full(self) -> Optional[datetime]:
+        """None when not full during the last LAST_FULL_SEARCH_DAYS days"""
         pass

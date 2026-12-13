@@ -3,6 +3,9 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from datetime import datetime, timedelta, timezone
 import os
+from typing import Optional
+
+from soft_solar_router.application.interfaces.monitoring import LAST_FULL_SEARCH_DAYS
 
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname(__file__), "templates"))
 
@@ -26,6 +29,13 @@ def timeago(date: datetime) -> str:
     else:
         return f"il y a {diff.days // 7} semaines"
     
+
+def last_full_label(date: Optional[datetime]) -> str:
+    """Text shown for the last time the water heater was full."""
+    if date is None:
+        return f"il y a plus de {LAST_FULL_SEARCH_DAYS} jours"
+    return timeago(date)
+
 
 def create_router(weather, settings, monitoring, persistence):
     router = APIRouter()
@@ -52,7 +62,7 @@ def create_router(weather, settings, monitoring, persistence):
             "last_night_duration": humanize_duration(last_night_duration),
             "today_duration": humanize_duration(today_duration),
             "is_manual_requested": is_manual,
-            "last_time_status_full": timeago(monitoring.get_last_time_status_full())
+            "last_time_status_full": last_full_label(monitoring.get_last_time_status_full())
         })
 
     @router.post("/force")

@@ -26,6 +26,7 @@ from soft_solar_router.application.state_machine import (
 )
 from soft_solar_router.application.interfaces.settings import Settings
 from soft_solar_router.application.events import (
+    get_forced_period_end_hour,
     is_forced_period_window,
     is_cloudy_tomorrow,
     is_low_hour_period_window,
@@ -251,7 +252,10 @@ def init():
         max_duration=time(minute=15),
     )
 
-    persistence = FilePersistence(file_path="soft_solar_router_db.json")
+    persistence = FilePersistence(
+        file_path="soft_solar_router_db.json",
+        night_end_hour=get_forced_period_end_hour(settings),
+    )
 
     if dry_run:
         switch = FakeSwitch(history_duration=switch_history_duration)
