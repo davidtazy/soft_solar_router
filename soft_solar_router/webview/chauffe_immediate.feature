@@ -1,4 +1,5 @@
 # language: fr
+@tracking.webview @heating.orchestration @heating.state_machine
 Fonctionnalité: Chauffer l'eau tout de suite depuis la page web
 
   Règle: Une chauffe immédiate démarre à toute heure, sans attendre le soleil ni la nuit
@@ -20,7 +21,7 @@ Fonctionnalité: Chauffer l'eau tout de suite depuis la page web
 
   Règle: Une chauffe immédiate s'arrête d'elle-même, puis le pilotage habituel reprend
 
-    @IMMEDIATE-3
+    @IMMEDIATE-3 @heating.rules @energy.balance
     Scénario: L'eau est chaude
       Étant donné une chauffe immédiate démarrée à 6 h 30
       Quand le chauffe-eau est plein à 8 h
