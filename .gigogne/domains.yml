@@ -34,7 +34,7 @@ domains:
     name: Énergie de la maison
     responsibility: Mesurer la production solaire, les échanges avec le réseau et la batterie
     sends:
-      heating: production solaire, soutirage, consommation de la maison
+      heating: production solaire, import, consommation de la maison
       tracking: mesures de puissance et niveau de la batterie
     components:
       power:
