@@ -34,7 +34,7 @@ domains:
     name: Énergie de la maison
     responsibility: Mesurer la production solaire, les échanges avec le réseau et la batterie
     sends:
-      heating: production solaire, import réseau, consommation de la maison
+      heating: production solaire, soutirage, consommation de la maison
       tracking: mesures de puissance et niveau de la batterie
     components:
       power:
@@ -107,4 +107,17 @@ domains:
     components:
       project:
         name: Projet
-        paths: [.]
+        paths:
+          - .gigogne
+          - .github
+          - .gitignore
+          - .vscode
+          - AGENTS.md
+          - README.md
+          - gemini.md
+          - pyproject.toml
+          - requirements.txt
+          - diff_file.sh
+          - sync.sh
+          - sync_diff.sh
+          - soft_solar_router/__init__.py
