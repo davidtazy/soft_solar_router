@@ -1,0 +1,12 @@
+{
+  "goal": "Chauffer l'eau tout de suite, à toute heure, par exemple pour se doucher au plus tôt quand l'eau est froide le matin",
+  "scenarios": ["IMMEDIATE-1", "IMMEDIATE-2", "IMMEDIATE-3", "IMMEDIATE-4", "IMMEDIATE-5"],
+  "expected": [
+    "heating.rules",
+    "heating.state_machine",
+    "heating.orchestration",
+    "tracking.webview",
+    "tracking.manual_request",
+    "shared.project"
+  ]
+}
