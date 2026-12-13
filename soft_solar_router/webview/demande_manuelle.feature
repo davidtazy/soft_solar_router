@@ -1,0 +1,37 @@
+# language: fr
+Fonctionnalité: Forcer le chauffe-eau depuis la page web
+
+  Règle: Une demande manuelle déclenche la chauffe de nuit, même si demain est ensoleillé
+
+    @DEMANDE-1
+    Scénario: Je force le chauffe-eau dans l'après-midi
+      Étant donné une chauffe de nuit qui commence à [forced_hour_begin = 22 h] et dure [forced_hour_duration = 4 h]
+      Et que demain n'est ni un jour rouge ni un jour nuageux
+      Quand j'active « Forcer l'allumage du chauffe eau ce soir » à 15 h
+      Alors la page montre que la demande est active
+      Et le chauffe-eau reste éteint jusqu'à 22 h
+      Et il chauffe de 22 h à 2 h
+
+    @DEMANDE-2
+    Scénario: J'annule pendant la chauffe de nuit
+      Étant donné un chauffe-eau qui chauffe à 22 h à cause de ma demande manuelle
+      Quand je désactive la demande à 23 h
+      Alors la page montre que la demande est inactive
+      Et le chauffe-eau s'arrête
+
+  Règle: Une demande manuelle ne vaut que pour une nuit
+
+    @DEMANDE-3
+    Scénario: Le soir suivant
+      Étant donné une demande manuelle qui a fait chauffer l'eau la nuit dernière
+      Et que demain n'est ni un jour rouge ni un jour nuageux
+      Quand il est 22 h le soir suivant
+      Alors le chauffe-eau reste éteint
+
+  Règle: Une demande manuelle survit à un redémarrage
+
+    @DEMANDE-4
+    Scénario: Le routeur redémarre avant la nuit
+      Étant donné une demande manuelle faite à 15 h
+      Quand le routeur redémarre avant 22 h
+      Alors le chauffe-eau chauffe à 22 h
