@@ -1,0 +1,5 @@
+{
+  "goal": "Dire dans les scénarios que « Dernier Full » donne la fin de l'état plein, comme le fait déjà la page",
+  "scenarios": ["PLEIN-1", "PLEIN-2"],
+  "expected": ["tracking.webview"]
+}
