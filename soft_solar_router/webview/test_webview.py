@@ -39,7 +39,8 @@ def test_read_root():
     response = client.get("/")
     assert response.status_code == 200
     assert "Mon chauffe eau" in response.text
-    assert "2h 30m" in response.text
+    assert "Temps de chauffe nuit derniere : <strong>5h 0m</strong>" in response.text
+    assert "Temps de chauffe aujourd'hui : <strong>1h 30m</strong>" in response.text
     assert "☀️ Temps ensoleillé demain" in response.text
     
 def test_force_on():
