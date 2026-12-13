@@ -10,6 +10,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from soft_solar_router.application.immediate_heating import ImmediateHeating
 from soft_solar_router.application.interfaces.settings import Settings
 from soft_solar_router.application.state_machine import SolarRouterStateMachine
 from soft_solar_router.monitoring import influx
@@ -53,7 +54,10 @@ def client(monkeypatch, database):
     persistence.is_waterheater_on_manually_requested_today.return_value = False
 
     app = FastAPI()
-    app.include_router(create_router(weather, Settings(), history, persistence))
+    immediate_heating = ImmediateHeating(timedelta(hours=4))
+    app.include_router(
+        create_router(weather, Settings(), history, persistence, immediate_heating)
+    )
     return TestClient(app)
 
 

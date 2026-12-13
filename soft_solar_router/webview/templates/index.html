@@ -137,6 +137,19 @@
         </div>
 
         <div class="switch-container">
+            <label for="immediateSwitch">Chauffer l'eau maintenant
+                {% if immediate_end %}<br><small>En cours : arrêt une fois plein, au plus tard à {{ immediate_end }}</small>{% endif %}
+            </label>
+            <form action="/immediate" method="post" style="display:inline;">
+                <label class="switch">
+                    <input type="checkbox" name="immediate_state" value="true" id="immediateSwitch"
+                        onchange="this.form.submit()" {% if immediate_end %}checked{% endif %}>
+                    <span class="slider round"></span>
+                </label>
+            </form>
+        </div>
+
+        <div class="switch-container">
             <label for="forceSwitch">Forcer l'allumage du chauffe eau ce soir</label>
             <form action="/force" method="post" style="display:inline;">
                 <label class="switch">

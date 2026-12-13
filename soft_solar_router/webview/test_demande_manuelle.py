@@ -3,6 +3,7 @@
 Seuls le matériel et les services extérieurs sont factices.
 """
 
+import re
 from datetime import datetime, time, timedelta, timezone
 from unittest.mock import MagicMock
 
@@ -13,6 +14,7 @@ from freezegun import freeze_time
 
 import soft_solar_router.application.__main__ as main_loop
 from soft_solar_router.application.events import get_forced_period_end_hour
+from soft_solar_router.application.immediate_heating import ImmediateHeating
 from soft_solar_router.application.interfaces.settings import Settings
 from soft_solar_router.application.interfaces.weather import WeatherData
 from soft_solar_router.application.state_machine import SolarRouterStateMachine
@@ -28,6 +30,8 @@ class Router:
     def __init__(self, monkeypatch, db_path):
         self._monkeypatch = monkeypatch
         self._db_path = db_path
+        self.is_red_day = False
+        self.power_samples = lambda now: []
         self.last_time_full = lambda: datetime.now(timezone.utc) - timedelta(days=1)
         self.start()
 
@@ -42,6 +46,13 @@ class Router:
             solar_time_end=time(hour=16, minute=30),
             no_production_when_switch_on=timedelta(minutes=3),
             water_heater_consumption_watts=2000,
+            too_much_import_duration=time(minute=1),
+            too_much_import_watts=1000,
+            no_import_duration=time(minute=5),
+            no_import_watts=300,
+            is_enough_sun_duration=time(minute=1),
+            is_enough_sun_minimal_watts=1100,
+            immediate_max_duration=timedelta(hours=4),
         )
 
         weather = MagicMock()
@@ -51,11 +62,11 @@ class Router:
         ]
 
         grid = MagicMock()
-        grid.is_red_today.return_value = False
+        grid.is_red_today.side_effect = lambda now: self.is_red_day
         grid.is_red_tomorrow.return_value = False
 
         power = MagicMock()
-        power.get.return_value = []
+        power.get.side_effect = lambda now: self.power_samples(now)
         battery = MagicMock()
         battery.get.return_value = []
 
@@ -71,6 +82,7 @@ class Router:
         persistence = FilePersistence(
             self._db_path, night_end_hour=get_forced_period_end_hour(settings)
         )
+        immediate_heating = ImmediateHeating(settings.immediate_max_duration)
         self._switch = FakeSwitch(history_duration=timedelta(minutes=4))
 
         for name, value in {
@@ -82,21 +94,26 @@ class Router:
             "battery": battery,
             "monitoring": monitoring,
             "persistence": persistence,
+            "immediate_heating": immediate_heating,
             "switch": self._switch,
             "ntf": MagicMock(),
         }.items():
             self._monkeypatch.setattr(main_loop, name, value)
 
         app = FastAPI()
-        app.include_router(create_router(weather, settings, monitoring, persistence))
+        app.include_router(
+            create_router(
+                weather, settings, monitoring, persistence, immediate_heating
+            )
+        )
         self._client = TestClient(app)
 
     def is_heating_at(self, now: datetime) -> bool:
         """Exécute la boucle principale à cette heure et lit l'interrupteur."""
         with freeze_time(now):
             main_loop.update_sm()
-        # None : la boucle a échoué avant de commander l'interrupteur
-        assert self._switch.state is not None
+        # sinon la boucle a échoué avant de commander l'interrupteur
+        assert self._switch.history()[-1].timestamp == now
         return self._switch.state
 
     def request(self, now: datetime, enabled: bool) -> bool:
@@ -107,6 +124,17 @@ class Router:
             response = self._client.post("/force", data=data)
         return self._is_request_shown(response)
 
+    def request_immediate(self, now: datetime, enabled: bool) -> bool:
+        """Actionne « Chauffer l'eau maintenant » et renvoie l'état affiché ensuite."""
+        with freeze_time(now):
+            data = {"immediate_state": "true"} if enabled else {}
+            response = self._client.post("/immediate", data=data)
+        return self._is_checked(response, "immediateSwitch")
+
+    def shows_immediate_at(self, now: datetime) -> bool:
+        """Ouvre la page à cette heure et lit l'état de la chauffe immédiate."""
+        return self._is_checked(self.open_page(now), "immediateSwitch")
+
     def open_page(self, now: datetime):
         """Ouvre la page à cette heure."""
         with freeze_time(now):
@@ -116,11 +144,15 @@ class Router:
         """Ouvre la page à cette heure et lit l'état du bouton."""
         return self._is_request_shown(self.open_page(now))
 
+    def _is_request_shown(self, response) -> bool:
+        return self._is_checked(response, "forceSwitch")
+
     @staticmethod
-    def _is_request_shown(response) -> bool:
+    def _is_checked(response, switch_id: str) -> bool:
         assert response.status_code == 200
-        assert 'id="forceSwitch"' in response.text
-        return "checked>" in response.text
+        switch = re.search(rf'<input[^>]*id="{switch_id}"[^>]*>', response.text)
+        assert switch is not None
+        return "checked" in switch.group()
 
 
 @pytest.fixture

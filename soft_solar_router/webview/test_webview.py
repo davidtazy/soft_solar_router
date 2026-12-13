@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from unittest.mock import MagicMock
+from soft_solar_router.application.immediate_heating import ImmediateHeating
 from soft_solar_router.webview.router import create_router
 
 # Mock dependencies
@@ -30,7 +31,9 @@ mock_weather.forecast.return_value = [] # Empty forecast for now, or populate if
 
 # Create app with mocked dependencies
 app = FastAPI()
-router = create_router(mock_weather, mock_settings, mock_monitoring, mock_persistence)
+router = create_router(
+    mock_weather, mock_settings, mock_monitoring, mock_persistence, ImmediateHeating(timedelta(hours=4))
+)
 app.include_router(router)
 
 client = TestClient(app)
