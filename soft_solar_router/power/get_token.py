@@ -11,7 +11,7 @@ envoy_serial = 122224078323
 
 data = {"user[email]": user, "user[password]": password}
 response = requests.post(
-    "http://enlighten.enphaseenergy.com/login/login.json?", data=data, verify=False
+    "https://enlighten.enphaseenergy.com/login/login.json?", data=data, timeout=30
 )
 response_data = json.loads(response.text)
 data = {
@@ -20,7 +20,7 @@ data = {
     "username": user,
 }
 response = requests.post(
-    "http://entrez.enphaseenergy.com/tokens", json=data, verify=False
+    "https://entrez.enphaseenergy.com/tokens", json=data, timeout=30
 )
 token_raw = response.text
 with open("envoy_token.txt", "w") as f:
