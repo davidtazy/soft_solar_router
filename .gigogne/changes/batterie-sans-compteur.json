@@ -1,0 +1,10 @@
+{
+  "goal": "Continuer d'enregistrer la batterie quand le compteur solaire est en panne, par exemple quand son jeton expire",
+  "work": [
+    "Relever la batterie même quand le compteur solaire ne répond pas.",
+    "Enregistrer alors dans l'historique les mesures de la batterie seules.",
+    "Garder la panne du compteur solaire dans le journal, comme aujourd'hui."
+  ],
+  "scenarios": ["MESURES-2"],
+  "expected": ["heating.orchestration"]
+}
