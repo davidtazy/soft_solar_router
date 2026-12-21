@@ -1,0 +1,10 @@
+{
+  "done": [
+    "La batterie est relevée et enregistrée même quand le compteur solaire ne répond pas.",
+    "La panne du compteur solaire reste notée dans le journal, comme avant."
+  ],
+  "not_done": [
+    "Rien n'a été vérifié sur la vraie installation : le réseau de l'Envoy, la batterie et l'historique sont simulés dans le test.",
+    "Le chauffe-eau peut encore rester allumé en journée quand le compteur solaire est en panne : ce n'est pas l'objet de cette évolution."
+  ]
+}

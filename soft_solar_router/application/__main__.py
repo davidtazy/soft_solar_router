@@ -120,10 +120,14 @@ def update_power():
             raise ValueError("power or battery interface not initialized")
         monitor_data = MonitorData(now)
         logging.debug("update power")
-        sample = power.update(now)
-        monitor_data.power_import = sample.imported_from_grid
-        monitor_data.instant_solar_production = sample.instant_solar_production
-        monitor_data.total_solar_production = sample.total_solar_production
+        try:
+            sample = power.update(now)
+            monitor_data.power_import = sample.imported_from_grid
+            monitor_data.instant_solar_production = sample.instant_solar_production
+            monitor_data.total_solar_production = sample.total_solar_production
+        except Exception as e:
+            # the battery is still recorded when the power meter fails
+            logging.exception(e)
 
         sample = battery.update(now=now)
         monitor_data.instant_battery_soc = sample.soc_percent
