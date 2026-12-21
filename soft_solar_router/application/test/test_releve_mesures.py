@@ -83,3 +83,24 @@ def test_mesures_1_compteur_et_batterie_enregistres(history):
     assert measures["instant_solar_production_watt"] == 1200
     assert measures["instant_battery_soc"] == 60
     assert measures["instant_battery_power_watt"] == -300
+
+
+def test_mesures_2_batterie_enregistree_malgre_un_jeton_expire(history, network, battery, caplog):
+    # Étant donné un compteur solaire qui refuse l'accès
+    network.status_code = 401
+    # Et une batterie à 60 % qui fournit 300 W (une décharge est négative)
+    assert battery.update.return_value.soc_percent == 60
+    assert battery.update.return_value.instant_power == PowerUnit.FromWatts(-300)
+
+    # Quand le routeur relève les mesures
+    measures = measure(history)
+
+    # Alors l'historique reçoit le niveau et la puissance de la batterie
+    assert measures["instant_battery_soc"] == 60
+    assert measures["instant_battery_power_watt"] == -300
+    # Et il ne reçoit aucune mesure du compteur solaire
+    assert "power_import_watt" not in measures
+    assert "instant_solar_production_watt" not in measures
+    assert "total_solar_production_wh" not in measures
+    # Et la panne du compteur solaire est notée dans le journal
+    assert "401 Client Error: Unauthorized" in caplog.text
