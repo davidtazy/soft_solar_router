@@ -1,0 +1,4 @@
+{
+  "done": ["Le scénario du relevé est écrit, et son test réussit sans changer le code."],
+  "not_done": ["Le test simule le réseau de l'Envoy, la batterie et l'historique : rien n'a été vérifié sur la vraie installation."]
+}
