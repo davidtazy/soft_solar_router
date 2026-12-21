@@ -1,0 +1,9 @@
+{
+  "goal": "Décrire le relevé actuel des mesures du compteur solaire et de la batterie, avant de le changer",
+  "work": [
+    "Écrire le scénario du relevé quand le compteur solaire et la batterie répondent.",
+    "Le vérifier par un test, avec le vrai lecteur du compteur solaire, sans changer le code."
+  ],
+  "scenarios": ["MESURES-1"],
+  "expected": ["heating.orchestration"]
+}
